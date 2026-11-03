@@ -462,45 +462,26 @@ nav {
 .exp-org { font-size: 0.92rem; color: var(--accent); margin: 2px 0 6px; }
 .exp-desc { font-size: 0.9rem; color: var(--text-secondary); }
 
-/* ---------- 10. TALKS SCROLLER ---------- */
-.talks-scroller { overflow: hidden; position: relative; border: 1px solid var(--border); border-radius: 16px; padding: 20px 0; cursor: pointer; background: var(--card-bg); }
-.talks-scroller.paused { cursor: default; }
-.talks-track { display: flex; gap: 18px; width: max-content; padding: 0 18px; animation: scrollTalks 45s linear infinite; }
-.talks-scroller.paused .talks-track { animation-play-state: paused; }
-@keyframes scrollTalks { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-
-.talk-card {
-    flex: 0 0 236px;
-    background: var(--card-solid);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    overflow: hidden;
-    transition: border-color 0.18s ease, transform 0.18s ease;
-}
-.talks-scroller .talk-card:hover { border-color: var(--accent); transform: translateY(-4px); }
-.talk-card-img { width: 100%; height: 132px; object-fit: cover; background: var(--card-glass); display: block; }
-.talk-card-content { padding: 13px 15px; }
-.talk-card-title { font-weight: 650; font-size: 0.92rem; margin-bottom: 5px; }
-.talk-card-venue { font-size: 0.8rem; color: var(--text-secondary); line-height: 1.4; }
-.talks-hint { position: absolute; bottom: 8px; right: 14px; font-size: 0.72rem; color: var(--text-secondary); opacity: 0.7; pointer-events: none; }
-
-/* ---------- 11. NEWS ---------- */
-.news-list { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; background: var(--card-bg); }
-.news-item { display: flex; gap: 20px; padding: 16px 22px; border-bottom: 1px solid var(--border); }
+/* ---------- 10. NEWS ---------- */
+.news-list { height: 420px; display: flex; flex-direction: column; overflow-y: auto; border: 1px solid var(--border); border-radius: 16px; background: var(--card-bg); scroll-snap-type: y mandatory; }
+.news-item { display: grid; grid-template-columns: minmax(0, 1fr) 180px; gap: 18px; align-items: center; min-height: 140px; padding: 15px 20px; border-bottom: 1px solid var(--border); scroll-snap-align: start; }
 .news-item:last-child { border-bottom: none; }
-.news-date { font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; font-weight: 600; color: var(--accent); white-space: nowrap; flex-shrink: 0; }
-.news-content { font-size: 0.95rem; color: var(--text-main); }
+.news-date { display: block; margin-bottom: 8px; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 600; color: var(--accent); }
+.news-content { min-width: 0; color: var(--text-main); }
+.news-text { font-size: 0.95rem; line-height: 1.5; }
+.news-text strong { font-weight: 650; }
+.news-image { display: block; width: 180px; height: 110px; object-fit: cover; border: 1px solid var(--border); border-radius: 10px; }
 
-/* ---------- 12. FOOTER ---------- */
+/* ---------- 11. FOOTER ---------- */
 .site-footer { margin: 96px 0 40px; text-align: center; font-size: 0.82rem; color: var(--text-secondary); }
 
-/* ---------- 13. ANIMATIONS ---------- */
+/* ---------- 12. ANIMATIONS ---------- */
 @keyframes rise { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) {
     * { animation: none !important; scroll-behavior: auto !important; }
 }
 
-/* ---------- 14. RESPONSIVE ---------- */
+/* ---------- 13. RESPONSIVE ---------- */
 @media (max-width: 900px) {
     .projects-grid, .projects-grid.two, .recognition-grid { grid-template-columns: repeat(2, 1fr); }
 }
@@ -519,5 +500,8 @@ nav {
     .nav-container { flex-direction: column; gap: 12px; }
     .nav-links { justify-content: center; }
     .section { margin-bottom: 60px; }
-    .news-item { flex-direction: column; gap: 4px; }
+    .news-list { height: 390px; }
+    .news-item { grid-template-columns: minmax(0, 1fr) 100px; gap: 10px; min-height: 130px; padding: 12px 14px; }
+    .news-image { width: 100px; height: 75px; }
+    .news-text { font-size: 0.88rem; }
 }

@@ -41,7 +41,7 @@ const CONTENT = {
 
   /* ---------- NEWS (leave [] to hide the section) ---------- */
   news: [
-    // { date: "2026", text: `Presented a Late Breaking Result at <strong>ICRA 2026</strong>.` },
+    { date: "2026", text: `Attended the <strong>Google DeepMind APAC Research Symposium 2026</strong>.`, img: "images/Google_APAC_symposium_2026.jpeg" },
   ],
 
   /* ---------- PUBLICATIONS & PATENTS ---------- */
@@ -110,6 +110,7 @@ const CONTENT = {
     { type: "Award", icon: "🏆", title: "Best Poster Award", detail: "Advances in Robotics 2025" },
     { type: "Award", icon: "🏅", title: "IEEE RAS Travel Grant", detail: "CASE 2024" },
     { type: "Award", icon: "🏅", title: "IEEE RAS Travel Grant", detail: "CASE 2026" },
+    { type: "Award", icon: "🏅", title: "LOTUS Basic", detail: "JST-funded Student Trainee at RIKEN AIP" },
     { type: "Contribution", icon: "🎓", title: "Teaching Assistant", detail: "Foundation of Robotics, IISc" },
     { type: "Contribution", icon: "🤝", title: "Volunteer", detail: "Cyber-Physical Systems Symposium (CyPhySS) 2024" },
     { type: "Contribution", icon: "🛠️", title: "IEEE Student Chapter Workshops", detail: "Image processing, microcontrollers, and CAD for 100+ students" }
@@ -199,6 +200,9 @@ const CONTENT = {
 
   /* ---------- EXPERIENCE ---------- */
   experience: [
+    { title: "Student Trainee", org: "RIKEN Center for Advanced Intelligence Project (AIP), Robot Learning Group",
+      date: "Oct 2026 – Present", logo: "images/riken_logo.png",
+      desc: `Working under Prof. Takayuki Osa in the <a href="https://www.riken.jp/en/research/labs/aip/phys/robo-learn/index.html">Robot Learning Group</a>, supported by the JST-funded <strong>LOTUS Basic</strong> program.` },
     { title: "Research Intern", org: "Advanced Humanoid Research Lab, Infosys Limited",
       date: "Feb 2026 – Sep 2026", logo: "images/Infosys_logo.png",
       desc: "Humanoid robotics research and development." },

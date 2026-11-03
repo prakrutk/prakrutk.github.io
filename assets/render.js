@@ -37,7 +37,7 @@
           <div class="nav-links">
             ${link("index.html", "About", "about")}
             ${link("index.html#publications", "Publications", "pubs")}
-            ${link("index.html#talks", "Talks", "talks")}
+            ${link("index.html#news", "News", "news")}
             ${link("projects.html", "Projects", "projects")}
             ${link("cv.html", "CV", "cv")}
             ${link("gallery.html", "Gallery", "gallery")}
@@ -97,11 +97,15 @@
   function news() {
     const box = el("news");
     if (!box) return;
-    if (!C.news || !C.news.length) { box.remove(); return; }
+    const entries = [
+      ...(C.news || []),
+      ...(C.talks || []).map((t) => ({ date: "Talk", text: `<strong>${t.title}</strong><br>${t.venue}`, img: t.img }))
+    ];
+    if (!entries.length) { box.remove(); return; }
     box.innerHTML = `
       <h2 class="section-title">News</h2>
       <div class="news-list">
-        ${C.news.map((n) => `<div class="news-item"><span class="news-date">${n.date}</span><span class="news-content">${n.text}</span></div>`).join("")}
+        ${entries.map((n) => `<article class="news-item"><div class="news-content"><span class="news-date">${n.date}</span><div class="news-text">${n.text}</div></div>${n.img ? `<img class="news-image" src="${n.img}" alt="" loading="lazy">` : ""}</article>`).join("")}
       </div>`;
   }
 
@@ -224,36 +228,10 @@
       </div>`;
   }
 
-  /* ---------- TALKS ---------- */
-  function talks() {
-    const box = el("talks");
-    if (!box) return;
-    const cards = C.talks.map((t) => `
-      <div class="talk-card">
-        <img class="talk-card-img" src="${t.img}" alt="" loading="lazy">
-        <div class="talk-card-content">
-          <div class="talk-card-title">${t.title}</div>
-          <div class="talk-card-venue">${t.venue}</div>
-        </div>
-      </div>`).join("");
-    // duplicate the track for a seamless loop
-    box.innerHTML = `
-      <h2 class="section-title">Talks &amp; Presentations</h2>
-      <div class="talks-scroller" id="talks-scroller">
-        <div class="talks-track">${cards}${cards}</div>
-        <div class="talks-hint">Click to pause</div>
-      </div>`;
-    const sc = el("talks-scroller");
-    sc.addEventListener("click", () => {
-      sc.classList.toggle("paused");
-      $(".talks-hint", sc).textContent = sc.classList.contains("paused") ? "Click to resume" : "Click to pause";
-    });
-  }
-
   /* ---------- BOOT ---------- */
   function boot() {
     chrome();
-    hero(); news(); publications(); recognition(); projectsHome(); experience(); talks(); // homepage sections
+    hero(); news(); publications(); recognition(); projectsHome(); experience(); // homepage sections
     projectsFull(); // projects page
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
