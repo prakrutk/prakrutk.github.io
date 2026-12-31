@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gallery | Prakrut Kotecha</title>
+    <title>The World, Through My Lens | Prakrut Kotecha</title>
     <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
     <meta name="description" content="Photo gallery of Prakrut Kotecha — travels, conferences, and moments beyond the lab.">
     <link rel="canonical" href="https://prakrutk.github.io/gallery.html">
@@ -21,74 +21,96 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/main.css">
     <style>
-        /* ---------- gallery-specific ---------- */
-        .gallery-head { text-align: center; margin-bottom: 8px; }
-        .gallery-head h1 { font-size: clamp(2rem, 4.5vw, 3rem); font-weight: 800; letter-spacing: -0.03em; margin: 0 0 8px; }
-        .gallery-head p { color: var(--text-secondary); margin: 0 auto; max-width: 560px; }
+        :root { color-scheme: dark; }
+        html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #030812; }
+        body[data-page="gallery"] { color: #f5f7fb; }
+        #site-footer { display: none !important; }
+        #site-nav {
+            position: fixed; inset: 0 0 auto; z-index: 1000; display: block !important;
+            color: #f5f7fb; background: linear-gradient(180deg, rgba(3,8,18,.82), rgba(3,8,18,.34));
+            border-bottom: 1px solid rgba(220,235,255,.12); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+        }
+        #site-nav .nav-container { width: 100%; max-width: none; padding: 10px clamp(18px, 3vw, 42px); flex-direction: row; }
+        #site-nav .nav-title { color: #f1f5fb; -webkit-text-fill-color: currentColor; background: none; font-size: .92rem; letter-spacing: .01em; white-space: nowrap; }
+        #site-nav .nav-title::before { content: "← "; color: #bdcce0; }
+        #site-nav .nav-links { gap: 1px; }
+        #site-nav .nav-links a { padding: 6px 9px; color: rgba(232,239,249,.72); font-size: .76rem; }
+        #site-nav .nav-links a:hover, #site-nav .nav-links a.active { color: #fff; background: rgba(255,255,255,.08); box-shadow: none; }
+        #site-nav .theme-toggle { width: 31px; height: 31px; color: #e5edf8; background: rgba(255,255,255,.06); }
+        .atlas-shell { position: fixed; inset: 0; width: 100%; max-width: none; padding: 0; margin: 0; overflow: hidden; }
+        #overview { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
 
-        /* World map */
+        /* Full-screen Earth canvas */
         .globe-stage {
-            position: relative;
-            width: 100%;
-            height: min(58vh, 560px);
-            min-height: 340px;
-            margin: 18px auto 4px;
+            position: fixed;
+            inset: 0;
+            z-index: 0;
             overflow: hidden;
-            border: 1px solid var(--border);
-            border-radius: 24px;
-            background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 10%, var(--card-solid)), var(--card-solid) 62%);
-            box-shadow: var(--shadow);
+            pointer-events: auto;
+            background: radial-gradient(ellipse at 50% 48%, #102342 0, #081426 38%, #030812 75%);
         }
-        .globe-stage svg { display: block; width: 100%; height: 100%; }
-        .map-ocean { fill: transparent; }
-        .map-grid { fill: none; stroke: var(--border); stroke-width: 1; stroke-dasharray: 3 7; opacity: 0.72; }
-        .map-country { fill: none; stroke: color-mix(in srgb, var(--accent) 35%, var(--border)); stroke-width: 1.1; stroke-linejoin: round; }
-        .map-route { fill: none; stroke: var(--accent-secondary); stroke-width: 2.2; stroke-dasharray: 5 8; stroke-linecap: round; opacity: 0.58; }
-        .map-marker-group { cursor: pointer; outline: none; }
-        .map-marker-group:focus .map-marker, .map-marker-group:hover .map-marker, .map-marker-group.active .map-marker { r: 9; }
-        .map-marker { fill: var(--accent-secondary); stroke: var(--card-solid); stroke-width: 4; transition: r 0.18s ease; }
-        .map-marker-ring { fill: none; stroke: var(--accent-secondary); stroke-width: 2; opacity: 0.32; }
-        .map-label { fill: var(--text-main); font-size: 16px; font-weight: 700; paint-order: stroke; stroke: var(--card-solid); stroke-width: 5px; stroke-linejoin: round; pointer-events: none; }
-        .map-caption { fill: var(--text-secondary); font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
-        .globe-hint {
-            position: absolute; left: 22px; top: 18px;
-            font-size: 0.72rem; color: var(--text-secondary); opacity: 0.8; pointer-events: none;
-            letter-spacing: 0.02em;
-            background: var(--card-glass); border: 1px solid var(--border); border-radius: 999px; padding: 6px 10px;
+        .globe-stage canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+
+        /* Cinematic floating interface */
+        .gallery-head { position: fixed; z-index: 3; top: clamp(76px, 10vh, 110px); left: 50%; width: min(650px, 88vw); transform: translateX(-50%); text-align: center; pointer-events: none; text-shadow: 0 2px 20px #020611; }
+        .gallery-kicker { display: block; margin-bottom: 10px; color: #a9c4e7; font: 500 0.68rem 'JetBrains Mono', monospace; letter-spacing: 0.24em; }
+        .gallery-head h1 { margin: 0; font-size: clamp(1.45rem, 3.2vw, 2.65rem); font-weight: 500; letter-spacing: 0.12em; line-height: 1.2; }
+        .gallery-head p { margin: 10px 0 0; color: rgba(229,238,250,.76); font-size: clamp(.86rem, 1.3vw, 1rem); letter-spacing: .035em; }
+        .home-label { position: fixed; z-index: 3; left: clamp(18px, 3vw, 42px); bottom: clamp(18px, 3vh, 36px); display: flex; align-items: center; gap: 11px; color: #f4f7fc; text-shadow: 0 2px 16px #000; pointer-events: none; }
+        .home-pulse { width: 9px; height: 9px; border-radius: 50%; background: #ffbd78; box-shadow: 0 0 8px #ffbd78, 0 0 22px #ff9b45; }
+        .home-copy { font: 500 .66rem 'JetBrains Mono', monospace; letter-spacing: .12em; line-height: 1.6; }
+        .home-copy small { display: block; opacity: .62; font-size: .58rem; }
+        .location-readout { position: fixed; z-index: 3; right: clamp(18px, 3vw, 42px); bottom: clamp(18px, 3vh, 36px); display: grid; justify-items: end; gap: 7px; max-width: 44vw; text-align: right; text-shadow: 0 2px 18px #000; pointer-events: none; }
+        .journey-status { color: rgba(236,242,250,.64); font: 500 .58rem 'JetBrains Mono', monospace; letter-spacing: .1em; }
+        .current-location { color: #f3f5f8; font: 500 .65rem 'JetBrains Mono', monospace; letter-spacing: .1em; }
+        .current-location span { display: block; margin-bottom: 2px; color: rgba(236,242,250,.55); font-size: .54rem; }
+        .trip-cards { position: fixed; inset: 0; z-index: 4; pointer-events: none; }
+        .trip-card {
+            position: absolute; width: clamp(116px, 10vw, 148px); padding: 6px 6px 10px;
+            text-align: left; cursor: pointer; color: #f6f8fc;
+            background: linear-gradient(145deg, rgba(14,25,43,.74), rgba(7,14,26,.54));
+            border: 1px solid rgba(211,228,248,.26); border-radius: 13px; overflow: hidden;
+            backdrop-filter: blur(14px); box-shadow: 0 12px 34px rgba(0,0,0,.22);
+            pointer-events: auto; transform: translateZ(0);
+            transition: opacity .35s ease, transform .35s ease, border-color .25s ease, box-shadow .25s ease;
         }
+        .trip-card:hover, .trip-card:focus-visible { transform: translateY(-5px) scale(1.025); border-color: rgba(236,203,157,.76); box-shadow: 0 16px 44px rgba(0,0,0,.38), 0 0 24px rgba(225,177,112,.12); outline: none; }
+        .trip-collage { position: relative; display: grid; grid-template-columns: 1.12fr .88fr; grid-template-rows: 1fr 1fr; gap: 2px; height: clamp(74px, 8vw, 110px); overflow: hidden; border-radius: 8px; background: #172338; }
+        .trip-collage img { width: 100%; height: 100%; object-fit: cover; opacity: .91; transition: transform .45s ease, opacity .3s ease; }
+        .trip-collage img:first-child { grid-row: span 2; }
+        .trip-card:hover .trip-collage img { opacity: 1; transform: scale(1.055); }
+        .trip-count { position: absolute; top: 5px; right: 5px; padding: 3px 6px; border: 1px solid rgba(255,255,255,.18); border-radius: 99px; background: rgba(4,9,17,.68); color: #fff; font: 500 .55rem 'JetBrains Mono', monospace; }
+        .trip-name { margin: 9px 3px 0; font-size: .79rem; font-weight: 600; letter-spacing: .015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .trip-dates { margin: 3px 3px 0; color: #aabbd0; font: 500 .57rem 'JetBrains Mono', monospace; }
+        .trip-caption { display: none; }
+        .trip-card.departure-muted { opacity: .08; transform: scale(.9); pointer-events: none; }
+        .trip-card.destination-active { border-color: rgba(255,203,133,.9); box-shadow: 0 0 28px rgba(255,180,99,.2); }
+        .trip-card[data-trip="0"] { left: 4.2%; top: 25%; }
+        .trip-card[data-trip="1"] { left: 8%; bottom: 16%; }
+        .trip-card[data-trip="2"] { right: 5%; top: 22%; }
+        .trip-card[data-trip="3"] { right: 7%; bottom: 19%; }
+        .trip-card[data-trip="4"] { left: 50%; top: 66%; transform: translateX(-50%); }
+        .trip-card[data-trip="4"]:hover, .trip-card[data-trip="4"]:focus-visible { transform: translate(-50%, -5px) scale(1.025); }
         .globe-tooltip {
             position: fixed; z-index: 40; pointer-events: none;
-            background: var(--card-solid); color: var(--text-main);
-            border: 1px solid var(--border-strong); border-radius: 12px;
+            background: rgba(7,14,26,.9); color: #f5f7fb;
+            border: 1px solid rgba(220,235,255,.2); border-radius: 12px;
             padding: 9px 13px; font-size: 0.85rem; font-weight: 600;
-            box-shadow: var(--shadow); opacity: 0; transform: translateY(4px);
+            box-shadow: 0 12px 40px rgba(0,0,0,.35); opacity: 0; transform: translateY(4px);
             transition: opacity 0.15s ease, transform 0.15s ease; white-space: nowrap;
         }
         .globe-tooltip.show { opacity: 1; transform: translateY(0); }
-        .globe-tooltip small { display: block; font-weight: 500; color: var(--text-secondary); font-family: 'JetBrains Mono', monospace; margin-top: 2px; }
+        .globe-tooltip small { display: block; font-weight: 500; color: #aabbd0; font-family: 'JetBrains Mono', monospace; margin-top: 2px; }
 
-        /* Trip cards (also work as accessible nav) */
-        .trip-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-top: 28px; }
-        .trip-card {
-            display: flex; flex-direction: column;
-            text-align: left; cursor: pointer;
-            background: var(--card-bg); border: 1px solid var(--border);
-            border-radius: 18px; overflow: hidden;
-            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-        }
-        .trip-card:hover { transform: translateY(-6px); border-color: var(--accent); box-shadow: var(--shadow), var(--glow); }
-        .trip-cover { position: relative; height: 150px; overflow: hidden; border-bottom: 1px solid var(--border); }
-        .trip-cover img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
-        .trip-card:hover .trip-cover img { transform: scale(1.06); }
-        .trip-count {
-            position: absolute; top: 10px; right: 10px;
-            background: rgba(0,0,0,0.55); color: #fff; backdrop-filter: blur(6px);
-            font-size: 0.72rem; font-weight: 600; padding: 4px 9px; border-radius: 999px;
-        }
-        .trip-body { padding: 15px 17px 18px; }
-        .trip-name { font-size: 1.12rem; font-weight: 700; display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
-        .trip-dates { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--accent); margin-bottom: 8px; }
-        .trip-caption { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.5; }
+        /* The memories panel floats over the persistent globe */
+        #album { position: fixed; z-index: 8; top: 62px; right: 0; bottom: 0; width: min(620px, 48vw); padding: 22px clamp(18px, 3vw, 42px) 36px; overflow-y: auto; color: #f5f7fb; background: linear-gradient(115deg, rgba(4,9,18,.84), rgba(5,10,20,.94)); border-left: 1px solid rgba(220,235,255,.14); box-shadow: -20px 0 90px rgba(0,0,0,.28); backdrop-filter: blur(18px); }
+        #album:not(.hidden) { animation: album-arrive .48s cubic-bezier(.2,.7,.2,1) both; }
+        @keyframes album-arrive { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: translateX(0); } }
+        #album .album-head h2 { color: #f7f8fb; }
+        #album .album-sub { color: #e5bd8d; }
+        #album .album-caption { color: #b6c3d3; }
+        #album .back-btn { color: #eaf0f8; background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.16); }
+        #album .masonry .m-item { background: #0a111d; border-color: rgba(255,255,255,.14); }
 
         /* Album view */
         .album-head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 26px; }
@@ -135,8 +157,36 @@
         .lb-nav:hover { transform: translateY(-50%) scale(1.15); }
         .lb-prev { left: 8px; } .lb-next { right: 8px; }
         .lb-counter { position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%); color: #fff; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; opacity: 0.85; }
-        @media (max-width: 640px) { .lb-nav { font-size: 2rem; padding: 10px; } }
-
+        @media (max-width: 760px) {
+            #site-nav .nav-container { gap: 8px; padding-top: 8px; padding-bottom: 8px; }
+            #site-nav .nav-title { font-size: .78rem; }
+            #site-nav .nav-links a { padding: 5px 6px; font-size: .65rem; }
+            #site-nav .nav-links a:nth-child(2), #site-nav .nav-links a:nth-child(3) { display: none; }
+            #site-nav .theme-toggle { display: none; }
+            .gallery-head { top: 70px; }
+            .trip-card { width: 108px; }
+            .trip-collage { height: 72px; }
+            .trip-card[data-trip="0"] { left: 3%; top: 24%; }
+            .trip-card[data-trip="1"] { left: 3%; bottom: 15%; }
+            .trip-card[data-trip="2"] { right: 3%; top: 24%; }
+            .trip-card[data-trip="3"] { right: 3%; bottom: 15%; }
+            .trip-card[data-trip="4"] { left: 50%; top: 72%; }
+            #album { width: auto; left: 0; top: auto; height: 72vh; padding: 22px 18px 30px; border-left: 0; border-top: 1px solid rgba(220,235,255,.14); border-radius: 22px 22px 0 0; }
+        }
+        @media (max-width: 460px) {
+            .trip-card { width: 92px; padding: 4px 4px 7px; }
+            .trip-collage { height: 60px; }
+            .trip-name { font-size: .68rem; margin-top: 6px; }
+            .trip-dates { font-size: .5rem; }
+            .trip-card[data-trip="1"], .trip-card[data-trip="3"] { bottom: 13%; }
+            .home-copy { font-size: .55rem; }
+            .location-readout { bottom: 18px; max-width: 48vw; gap: 5px; }
+            .journey-status { font-size: .49rem; }
+            .current-location { font-size: .55rem; }
+            .current-location span { font-size: .48rem; }
+            .lb-nav { font-size: 2rem; padding: 10px; }
+        }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
         .hidden { display: none !important; }
     </style>
 </head>
@@ -144,22 +194,26 @@
 
     <nav id="site-nav"></nav>
 
-    <main class="container">
-        <!-- GLOBE / OVERVIEW -->
+    <main class="atlas-shell">
+        <!-- Persistent full-screen globe with floating destination overlays -->
         <section id="overview">
             <div class="gallery-head">
-                <h1>Around the World</h1>
-                <p>Conferences, travels, and moments beyond the lab. Explore the map or pick a trip below.</p>
+                <span class="gallery-kicker">A PERSONAL TRAVEL ATLAS</span>
+                <h1>THE WORLD, THROUGH MY LENS</h1>
+                <p>Every journey begins somewhere.</p>
             </div>
-            <div class="globe-stage" id="globe-stage">
-                <div class="globe-hint">Click a marker to open an album</div>
-            </div>
+            <div class="globe-stage" id="globe-stage" aria-label="Interactive 3D Earth"></div>
             <div class="trip-cards" id="trip-cards"></div>
+            <div class="home-label"><span class="home-pulse"></span><span class="home-copy">HOME — BANGALORE, INDIA<small>ORIGIN · 12.9716° N / 77.5946° E</small></span></div>
+            <div class="location-readout">
+                <div class="journey-status" id="journey-status">5 DESTINATIONS · SELECT A MEMORY</div>
+                <div class="current-location"><span>CURRENT LOCATION</span>TOKYO, JAPAN</div>
+            </div>
         </section>
 
-        <!-- ALBUM -->
+        <!-- Editorial memory panel, overlaid above the globe -->
         <section id="album" class="hidden">
-            <div style="margin-bottom:22px;"><span class="back-btn" id="back-btn">&larr; Back to the globe</span></div>
+            <div style="margin-bottom:22px;"><button type="button" class="back-btn" id="back-btn">&larr; Return to the globe</button></div>
             <div class="album-head">
                 <div>
                     <h2 id="album-title"></h2>
@@ -187,7 +241,8 @@
     <!-- shared chrome (nav / theme / footer) -->
     <script src="assets/content.js"></script>
     <script src="assets/render.js"></script>
-    <!-- map data -->
+    <!-- globe data -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
 
     <script>
@@ -197,8 +252,10 @@
        ===================================================================== */
     const TRIPS = [
       {
-        name: "Italy", flag: "🇮🇹", path: "Gallery/Italy/",
+        name: "Italy", flag: "🇮🇹", country: "Italy", path: "Gallery/Italy/",
         coord: [16.87, 41.12], dates: "Aug–Sep 2024",
+        // Center the country on arrival while preserving the original Bari trip coordinate above.
+        focusCoord: [12.5, 42.5],
         caption: "Bari, Naples, and Capri Island.",
         cover: "Gallery/Italy/IMG-20240830-WA0022.jpg",
         items: [
@@ -211,7 +268,7 @@
         ]
       },
       {
-        name: "Jodhpur", flag: "🕌", path: "Gallery/Jodhpur/",
+        name: "Jodhpur", flag: "🕌", country: "India", path: "Gallery/Jodhpur/",
         coord: [73.0, 26.3], dates: "Jul 2025",
         caption: "The Blue City — forts, colour, and desert light.",
         cover: "Gallery/Jodhpur/IMG_20250702_125958.jpg",
@@ -223,7 +280,7 @@
         ]
       },
       {
-        name: "Seoul, Korea", flag: "🇰🇷", path: "Gallery/Seoul, Korea/",
+        name: "Seoul, Korea", flag: "🇰🇷", country: "South Korea", path: "Gallery/Seoul, Korea/",
         coord: [127.0, 37.6], dates: "Sep–Oct 2025",
         caption: "Humanoids 2025 and exploring Seoul.",
         cover: "Gallery/Seoul, Korea/20250929_203652.jpg",
@@ -242,7 +299,7 @@
         ]
       },
       {
-        name: "Shenyang, China", flag: "🇨🇳", path: "Gallery/Shenyang, China/",
+        name: "Shenyang, China", flag: "🇨🇳", country: "China", path: "Gallery/Shenyang, China/",
         coord: [123.43, 41.80], dates: "Aug 16–21, 2026",
         caption: "Exploring Shenyang, China.",
         cover: "Gallery/Shenyang, China/IMG20260821140150.jpg",
@@ -258,7 +315,7 @@
         ]
       },
       {
-        name: "Tokyo, Japan", flag: "🇯🇵", path: "Gallery/Japan/",
+        name: "Tokyo, Japan", flag: "🇯🇵", country: "Japan", path: "Gallery/Japan/",
         coord: [139.6917, 35.6895], dates: "Dec 2026",
         caption: "Tokyo, Japan — city lights, quiet corners, and new memories.",
         cover: "Gallery/Japan/IMG_0749.JPG",
@@ -297,18 +354,22 @@
 
     /* ---------- TRIP CARDS (always rendered; also the fallback nav) ---------- */
     function renderTripCards() {
-      document.getElementById('trip-cards').innerHTML = TRIPS.map((t, i) => `
-        <div class="trip-card" data-trip="${i}" onclick="openAlbum(${i})">
-          <div class="trip-cover">
-            <img src="${t.cover}" alt="${t.name}" loading="lazy">
-            <span class="trip-count">${t.items.length} items</span>
-          </div>
-          <div class="trip-body">
-            <div class="trip-name">${t.flag} ${t.name}</div>
-            <div class="trip-dates">${t.dates}</div>
-            <div class="trip-caption">${t.caption}</div>
-          </div>
-        </div>`).join('');
+      document.getElementById('trip-cards').innerHTML = TRIPS.map((t, i) => {
+        const photos = t.items.filter((file) => !isVideo(file)).slice(0, 4);
+        if (!photos.length) photos.push(t.cover.replace(t.path, ''));
+        return `
+          <div class="trip-card" data-trip="${i}" role="button" tabindex="0" aria-label="Travel to ${t.name} and open its photos">
+            <div class="trip-collage">
+              ${photos.map((file) => `<img src="${encodeURI(t.path + file)}" alt="${t.name}" loading="lazy">`).join('')}
+              <span class="trip-count">${t.items.length} items</span>
+            </div>
+            <div class="trip-body">
+              <div class="trip-name">${t.flag} ${t.name}</div>
+              <div class="trip-dates">${t.dates}</div>
+              <div class="trip-caption">${t.caption}</div>
+            </div>
+          </div>`;
+      }).join('');
     }
     function updateTripCounts() {
       document.querySelectorAll('.trip-card').forEach((card) => {
@@ -330,13 +391,11 @@
           ? `<div class="m-item" onclick="openLightbox(${idx})"><span class="video-badge"><span class="play-icon"></span>Video</span><video src="${encodeURI(src)}" muted autoplay loop playsinline></video></div>`
           : `<div class="m-item" onclick="openLightbox(${idx})"><img src="${encodeURI(src)}" alt="${t.name}" loading="lazy"></div>`;
       }).join('');
-      document.getElementById('overview').classList.add('hidden');
       document.getElementById('album').classList.remove('hidden');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     function showOverview() {
       document.getElementById('album').classList.add('hidden');
-      document.getElementById('overview').classList.remove('hidden');
+      if (window.returnHome) window.returnHome();
     }
 
     /* ---------- LIGHTBOX ---------- */
@@ -352,7 +411,6 @@
     function lbNav(d) { currentIndex = (currentIndex + d + currentItems.length) % currentItems.length; lbRender(); }
 
     document.addEventListener('DOMContentLoaded', () => {
-      renderTripCards();
       document.getElementById('back-btn').addEventListener('click', showOverview);
       document.getElementById('lb-close').addEventListener('click', closeLightbox);
       document.getElementById('lb-prev').addEventListener('click', () => lbNav(-1));
@@ -373,102 +431,255 @@
         if (Math.abs(dx) > 50) lbNav(dx < 0 ? 1 : -1);
       }, { passive: true });
 
-      initGlobe();
-      discoverFolderItems().then(updateTripCounts);
+      discoverFolderItems().finally(() => {
+        renderTripCards();
+        initGlobe();
+      });
     });
 
     /* =====================================================================
-       2D WORLD MAP — all destinations stay visible at once.
+       FULL-SCREEN EARTH — a Bangalore-origin flight animates on the globe.
        ===================================================================== */
     function initGlobe() {
       const stage = document.getElementById('globe-stage');
-      if (!stage) return;
+      if (!window.THREE || !stage) return;
+      let renderer;
+      try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
+      catch (e) { return; }
 
-      const NS = 'http://www.w3.org/2000/svg';
-      const W = 1200, H = 560, padX = 28, padY = 34;
-      const svg = document.createElementNS(NS, 'svg');
-      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-      svg.setAttribute('role', 'img');
-      svg.setAttribute('aria-label', 'World map showing gallery destinations');
-      const node = (tag, attrs = {}) => {
-        const el = document.createElementNS(NS, tag);
-        Object.entries(attrs).forEach(([key, value]) => el.setAttribute(key, value));
-        return el;
-      };
-      const project = (lon, lat) => [
-        padX + ((lon + 180) / 360) * (W - padX * 2),
-        padY + ((90 - lat) / 180) * (H - padY * 2)
-      ];
-      const pathForRing = (ring) => ring.map((point, i) => {
-        const previous = ring[i - 1];
-        const crossesDateLine = previous && Math.abs(point[0] - previous[0]) > 180;
-        const [x, y] = project(point[0], point[1]);
-        return `${i === 0 || crossesDateLine ? 'M' : 'L'}${x.toFixed(2)} ${y.toFixed(2)}`;
-      }).join(' ');
-      const pathForFeature = (feature) => {
-        const polygons = feature.geometry.type === 'Polygon'
-          ? [feature.geometry.coordinates]
-          : feature.geometry.coordinates;
-        return polygons.map((polygon) => polygon.map(pathForRing).join(' ')).join(' ');
-      };
+      const R = 1.62;
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.set(0, 0, 2.72);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      stage.appendChild(renderer.domElement);
+      scene.add(new THREE.AmbientLight(0x8398b8, 0.45));
+      const sunlight = new THREE.DirectionalLight(0xd9e8ff, 2.0);
+      sunlight.position.set(4.5, 2.4, 5.5); scene.add(sunlight);
+      const rimLight = new THREE.PointLight(0x315a9a, 2.2, 8);
+      rimLight.position.set(-3, -1.4, -2); scene.add(rimLight);
 
-      const surface = node('rect', { class: 'map-ocean', x: 0, y: 0, width: W, height: H });
-      const grid = node('g', { class: 'map-grid' });
-      for (let lon = -150; lon <= 150; lon += 30) {
-        const [x] = project(lon, 0);
-        grid.appendChild(node('path', { d: `M${x} ${padY} V${H - padY}` }));
+      // Cinematic star field, generated once and reused for the page lifetime.
+      const starPositions = [];
+      let seed = 37491;
+      const random = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+      for (let i = 0; i < 1100; i++) {
+        const radius = 8 + random() * 17;
+        const theta = random() * Math.PI * 2;
+        const z = random() * 2 - 1;
+        const planar = Math.sqrt(1 - z * z);
+        starPositions.push(radius * planar * Math.cos(theta), radius * z, radius * planar * Math.sin(theta));
       }
-      const countries = node('g', { class: 'map-countries' });
-      const routes = node('g', { class: 'map-routes' });
-      const markers = node('g', { class: 'map-markers' });
-      svg.append(surface, grid, countries, routes, markers);
-      stage.prepend(svg);
+      const starGeometry = new THREE.BufferGeometry();
+      starGeometry.setAttribute('position', new THREE.Float32BufferAttribute(starPositions, 3));
+      scene.add(new THREE.Points(starGeometry, new THREE.PointsMaterial({ color: 0xb9cce8, size: 0.028, transparent: true, opacity: 0.78, sizeAttenuation: true })));
 
-      for (let i = 0; i < TRIPS.length - 1; i++) {
-        const a = project(TRIPS[i].coord[0], TRIPS[i].coord[1]);
-        const b = project(TRIPS[i + 1].coord[0], TRIPS[i + 1].coord[1]);
-        const bend = 24 + Math.min(70, Math.abs(a[0] - b[0]) * 0.08);
-        routes.appendChild(node('path', {
-          class: 'map-route',
-          d: `M${a[0]} ${a[1]} Q${(a[0] + b[0]) / 2} ${Math.min(a[1], b[1]) - bend} ${b[0]} ${b[1]}`
-        }));
-      }
+      const globe = new THREE.Group();
+      scene.add(globe);
+      const textureLoader = new THREE.TextureLoader();
+      const earthMap = textureLoader.load('assets/earth-texture.jpg');
+      earthMap.encoding = THREE.sRGBEncoding;
+      const normalMap = textureLoader.load('assets/earth-normal.jpg');
+      const cloudMap = textureLoader.load('assets/earth-clouds.png');
+      cloudMap.encoding = THREE.sRGBEncoding;
+      const sphere = new THREE.Mesh(
+        new THREE.SphereGeometry(R, 64, 64),
+        new THREE.MeshPhongMaterial({ map: earthMap, normalMap, normalScale: new THREE.Vector2(0.45, 0.45), shininess: 13, specular: new THREE.Color(0x243c61) })
+      );
+      globe.add(sphere);
+      const clouds = new THREE.Mesh(
+        new THREE.SphereGeometry(R * 1.006, 64, 64),
+        new THREE.MeshPhongMaterial({ map: cloudMap, transparent: true, opacity: 0.24, depthWrite: false })
+      );
+      globe.add(clouds);
+      const atmosphere = new THREE.Mesh(
+        new THREE.SphereGeometry(R * 1.055, 64, 64),
+        new THREE.MeshBasicMaterial({ color: 0x4e8bd7, transparent: true, opacity: 0.12, side: THREE.BackSide, blending: THREE.AdditiveBlending })
+      );
+      scene.add(atmosphere);
 
-      const tip = document.getElementById('globe-tooltip');
-      const hideTip = () => tip.classList.remove('show');
-      const showTip = (event, trip) => {
-        tip.innerHTML = `${trip.flag} ${trip.name}<small>${trip.dates}</small>`;
-        tip.style.left = `${event.clientX + 14}px`;
-        tip.style.top = `${event.clientY + 14}px`;
-        tip.classList.add('show');
-      };
-      TRIPS.forEach((trip, index) => {
-        const [x, y] = project(trip.coord[0], trip.coord[1]);
-        const marker = node('g', { class: 'map-marker-group', 'data-trip': index, tabindex: 0, role: 'button', 'aria-label': `Open ${trip.name} album` });
-        const label = node('text', { class: 'map-label', x: x + 14, y: y - 13 });
-        label.textContent = `${trip.flag} ${trip.name}`;
-        marker.append(
-          node('circle', { class: 'map-marker-ring', cx: x, cy: y, r: 15 }),
-          node('circle', { class: 'map-marker', cx: x, cy: y, r: 7 }),
-          label
+      const ll = (lon, lat, radius) => {
+        const phi = (90 - lat) * Math.PI / 180;
+        const theta = (lon + 180) * Math.PI / 180;
+        return new THREE.Vector3(
+          -radius * Math.sin(phi) * Math.cos(theta),
+          radius * Math.cos(phi),
+          radius * Math.sin(phi) * Math.sin(theta)
         );
-        marker.addEventListener('click', () => openAlbum(index));
-        marker.addEventListener('keydown', (event) => {
-          if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openAlbum(index); }
+      };
+      const makePin = (fill) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 64; canvas.height = 72;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = fill;
+        ctx.shadowColor = fill; ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.moveTo(32, 4);
+        ctx.bezierCurveTo(16, 4, 7, 16, 7, 30);
+        ctx.bezierCurveTo(7, 43, 23, 58, 32, 68);
+        ctx.bezierCurveTo(41, 58, 57, 43, 57, 30);
+        ctx.bezierCurveTo(57, 16, 48, 4, 32, 4);
+        ctx.closePath(); ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = 'rgba(255,255,255,.94)';
+        ctx.beginPath(); ctx.arc(32, 29, 8, 0, Math.PI * 2); ctx.fill();
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.encoding = THREE.sRGBEncoding;
+        return new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false }));
+      };
+      const makeAircraft = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 128; canvas.height = 128;
+        const ctx = canvas.getContext('2d');
+        ctx.translate(64, 64);
+        ctx.shadowColor = 'rgba(255,190,112,.82)'; ctx.shadowBlur = 20;
+        ctx.fillStyle = '#fff4df';
+        ctx.beginPath();
+        ctx.moveTo(0, -54); ctx.lineTo(8, -4); ctx.lineTo(43, 17);
+        ctx.lineTo(43, 25); ctx.lineTo(8, 17); ctx.lineTo(5, 42);
+        ctx.lineTo(17, 49); ctx.lineTo(17, 55); ctx.lineTo(0, 51);
+        ctx.lineTo(-17, 55); ctx.lineTo(-17, 49); ctx.lineTo(-5, 42);
+        ctx.lineTo(-8, 17); ctx.lineTo(-43, 25); ctx.lineTo(-43, 17);
+        ctx.lineTo(-8, -4); ctx.closePath(); ctx.fill();
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.encoding = THREE.sRGBEncoding;
+        const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false, depthWrite: false }));
+        sprite.scale.set(0.1, 0.1, 1);
+        return sprite;
+      };
+      const countryGroups = new Map();
+      const markerMeshes = [];
+      const palette = { land: 0x6f96c5, marker: 0xe4ae6e };
+      const home = { lon: 77.5946, lat: 12.9716 };
+      const homePoint = ll(home.lon, home.lat, R * 1.018);
+      const homeMarker = makePin('#f3b968');
+      homeMarker.position.copy(homePoint.clone().normalize().multiplyScalar(R * 1.065));
+      homeMarker.scale.set(0.095, 0.11, 1); globe.add(homeMarker);
+      const homeHalo = new THREE.Mesh(
+        new THREE.SphereGeometry(0.036, 20, 20),
+        new THREE.MeshBasicMaterial({ color: 0xffa64d, transparent: true, opacity: 0.22, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      homeHalo.position.copy(homePoint); globe.add(homeHalo);
+      let routeGroup = null, traveller = null, flightCurve = null;
+      let activeCountry = null;
+      let activeTrip = null;
+      let flightStart = 0;
+      let flightDuration = 2400;
+      let openOnArrival = false;
+      let arrived = false;
+      let returningHome = false;
+      const homeYaw = -Math.PI / 2 - home.lon * Math.PI / 180;
+      const homeY = -homePoint.y;
+      let targetYaw = homeYaw;
+      let targetGlobeY = homeY;
+
+      const styleCountries = () => {
+        countryGroups.forEach((group, name) => {
+          const active = name === activeCountry;
+          group.userData.lines.forEach((line) => {
+            line.material.color.set(active ? palette.marker : palette.land);
+            line.material.opacity = active ? 1 : 0.42;
+          });
+          group.userData.surfaces.forEach((surface) => { surface.visible = active; });
         });
-        marker.addEventListener('pointerenter', (event) => showTip(event, trip));
-        marker.addEventListener('pointermove', (event) => showTip(event, trip));
-        marker.addEventListener('pointerleave', hideTip);
-        marker.addEventListener('focus', (event) => showTip(event, trip));
-        marker.addEventListener('blur', hideTip);
-        markers.appendChild(marker);
+      };
+      const setMarkerFocus = (index) => markerMeshes.forEach((marker, i) => {
+        marker.scale.copy(marker.userData.baseScale).multiplyScalar(i === index ? 1.3 : 1);
       });
-      stage.addEventListener('pointerleave', hideTip);
+      const clearFocus = () => {
+        if (openOnArrival) return;
+        document.querySelectorAll('.trip-card').forEach((card) => card.classList.remove('departure-muted', 'destination-active'));
+        activeCountry = null;
+        activeTrip = null;
+        arrived = false;
+        returningHome = true;
+        flightCurve = null;
+        if (routeGroup) globe.remove(routeGroup);
+        routeGroup = null; traveller = null;
+        targetYaw = homeYaw;
+        targetGlobeY = homeY;
+        styleCountries();
+        setMarkerFocus(-1);
+        document.getElementById('journey-status').textContent = `${TRIPS.length} DESTINATIONS · SELECT A MEMORY`;
+      };
+
+      const beginJourney = (index, shouldOpen) => {
+        const trip = TRIPS[index];
+        const destination = trip.focusCoord || trip.coord;
+        if (activeTrip === index) {
+          if (shouldOpen) {
+            openOnArrival = true;
+            if (arrived) openAlbum(index);
+          }
+          return;
+        }
+        document.querySelectorAll('.trip-card').forEach((card, cardIndex) => {
+          card.classList.toggle('departure-muted', cardIndex !== index);
+          card.classList.toggle('destination-active', cardIndex === index);
+        });
+        activeCountry = null;
+        activeTrip = index;
+        arrived = false;
+        returningHome = false;
+        openOnArrival = shouldOpen;
+        document.getElementById('journey-status').textContent = `DEPARTING BANGALORE  ·  EN ROUTE TO ${trip.name.toUpperCase()}`;
+        flightStart = performance.now();
+        flightDuration = 2600;
+        setMarkerFocus(index);
+        targetYaw = homeYaw;
+        targetGlobeY = homeY;
+        flightCurve = new THREE.QuadraticBezierCurve3(
+          homePoint.clone(),
+          homePoint.clone().add(ll(destination[0], destination[1], 1).normalize()).normalize().multiplyScalar(R * 1.13),
+          ll(destination[0], destination[1], R * 1.018)
+        );
+        if (routeGroup) globe.remove(routeGroup);
+        routeGroup = new THREE.Group(); globe.add(routeGroup);
+        const routePoints = flightCurve.getPoints(80);
+        routeGroup.add(new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints(routePoints),
+          new THREE.LineBasicMaterial({ color: 0xe7b67a, transparent: true, opacity: 0.92 })
+        ));
+        traveller = makeAircraft();
+        routeGroup.add(traveller);
+        styleCountries();
+      };
+
+      const tripPoints = TRIPS.map((trip) => {
+        const destination = trip.focusCoord || trip.coord;
+        return ll(destination[0], destination[1], R * 1.025);
+      });
+      TRIPS.forEach((trip, index) => {
+        const marker = makePin('#d95f57');
+        marker.position.copy(tripPoints[index].clone().normalize().multiplyScalar(R * 1.065));
+        marker.scale.set(0.085, 0.1, 1);
+        marker.userData.baseScale = marker.scale.clone();
+        marker.userData.trip = index;
+        globe.add(marker); markerMeshes.push(marker);
+      });
+
+      globe.rotation.set(0, homeYaw, 0);
+      globe.position.y = homeY;
 
       document.querySelectorAll('.trip-card').forEach((card) => {
-        const marker = markers.querySelector(`[data-trip="${card.dataset.trip}"]`);
-        card.addEventListener('mouseenter', () => marker && marker.classList.add('active'));
-        card.addEventListener('mouseleave', () => marker && marker.classList.remove('active'));
+        const index = +card.dataset.trip;
+        card.addEventListener('mouseenter', () => {
+          if (openOnArrival) return;
+          beginJourney(index, false);
+        });
+        card.addEventListener('mouseleave', () => { if (!openOnArrival) clearFocus(); });
+        card.addEventListener('focus', () => { if (!openOnArrival) beginJourney(index, false); });
+        card.addEventListener('blur', () => { if (!openOnArrival) clearFocus(); });
+        card.addEventListener('click', (event) => {
+          event.preventDefault();
+          if (openOnArrival && activeTrip === index) return;
+          openOnArrival = true;
+          beginJourney(index, true);
+        });
+        card.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); card.click(); }
+        });
       });
 
       fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
@@ -476,10 +687,169 @@
         .then((world) => {
           if (!window.topojson) return;
           topojson.feature(world, world.objects.countries).features.forEach((feature) => {
-            countries.appendChild(node('path', { class: 'map-country', d: pathForFeature(feature) }));
+            try {
+            if (!feature.geometry) return;
+            const name = feature.properties && feature.properties.name;
+            const group = new THREE.Group();
+            const lines = [];
+            const surfaces = [];
+            globe.add(group);
+            const visited = TRIPS.some((trip) => trip.country === name);
+            group.userData.lines = lines;
+            group.userData.surfaces = surfaces;
+            if (visited) countryGroups.set(name, group);
+            const polygons = feature.geometry.type === 'Polygon'
+              ? [feature.geometry.coordinates]
+              : feature.geometry.coordinates;
+            polygons.forEach((polygon) => {
+              polygon.forEach((ring) => {
+                const points = ring.map(([lon, lat]) => ll(lon, lat, R * 1.006));
+                const line = new THREE.Line(
+                  new THREE.BufferGeometry().setFromPoints(points),
+                  new THREE.LineBasicMaterial({ color: 0x6f96c5, transparent: true, opacity: 0.2 })
+                );
+                group.add(line); lines.push(line);
+              });
+              if (!visited) return;
+              const outline = polygon[0].map(([lon, lat]) => new THREE.Vector2(lon, lat));
+              if (outline.length > 1 && outline[0].equals(outline[outline.length - 1])) outline.pop();
+              if (outline.length < 3) return;
+              let triangles;
+              try { triangles = THREE.ShapeUtils.triangulateShape(outline, []); }
+              catch (error) { return; }
+              const vertices = [];
+              triangles.forEach((triangle) => triangle.forEach((point) => {
+                const vertex = ll(point.x, point.y, R * 1.008);
+                vertices.push(vertex.x, vertex.y, vertex.z);
+              }));
+              if (!vertices.length) return;
+              const geometry = new THREE.BufferGeometry();
+              geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+                const surface = new THREE.Mesh(
+                  geometry,
+                  new THREE.MeshBasicMaterial({ color: 0xe4ae6e, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false })
+                );
+              surface.visible = false; group.add(surface); surfaces.push(surface);
+            });
+            group.userData.lines = lines;
+            group.userData.surfaces = surfaces;
+            surfaces.forEach((surface) => { surface.visible = false; });
+            if (visited) countryGroups.set(name, group);
+            } catch (error) {
+              console.warn('Could not render country boundary:', feature.properties && feature.properties.name, error);
+            }
           });
+          styleCountries();
         })
         .catch(() => {});
+
+      const ray = new THREE.Raycaster();
+      const mouse = new THREE.Vector2();
+      const tip = document.getElementById('globe-tooltip');
+      let hoveredMarker = null;
+      const pickMarker = (event) => {
+        const rect = renderer.domElement.getBoundingClientRect();
+        mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+        mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+        ray.setFromCamera(mouse, camera);
+        return ray.intersectObjects(markerMeshes)[0];
+      };
+      renderer.domElement.addEventListener('pointermove', (event) => {
+        const hit = pickMarker(event);
+        if (!hit) {
+          tip.classList.remove('show');
+          if (hoveredMarker !== null && !openOnArrival) clearFocus();
+          hoveredMarker = null;
+          return;
+        }
+        const trip = TRIPS[hit.object.userData.trip];
+        if (hoveredMarker !== hit.object.userData.trip && !openOnArrival) beginJourney(hit.object.userData.trip, false);
+        hoveredMarker = hit.object.userData.trip;
+        tip.innerHTML = `${trip.flag} ${trip.name}<small>${trip.dates}</small>`;
+        tip.style.left = `${event.clientX + 14}px`; tip.style.top = `${event.clientY + 14}px`;
+        tip.classList.add('show');
+      });
+      renderer.domElement.addEventListener('click', (event) => {
+        const hit = pickMarker(event);
+        if (hit) beginJourney(hit.object.userData.trip, true);
+      });
+      renderer.domElement.addEventListener('pointerleave', () => {
+        tip.classList.remove('show'); hoveredMarker = null;
+        if (!openOnArrival) clearFocus();
+      });
+
+      function resize() {
+        const width = window.innerWidth, height = window.innerHeight;
+        camera.aspect = width / height; camera.updateProjectionMatrix(); renderer.setSize(width, height);
+      }
+      window.addEventListener('resize', resize);
+      let lastTime = performance.now();
+      let homePulse = 0;
+      (function loop() {
+        requestAnimationFrame(loop);
+        const now = performance.now();
+        const delta = Math.min(40, now - lastTime); lastTime = now;
+        homePulse += delta * 0.002;
+        homeHalo.scale.setScalar(1 + (Math.sin(homePulse) + 1) * 0.22);
+        homeHalo.material.opacity = 0.12 + (Math.sin(homePulse) + 1) * 0.06;
+        if (flightCurve && traveller) {
+          const progress = Math.min(1, (now - flightStart) / flightDuration);
+          const ease = progress * progress * (3 - 2 * progress);
+          const position = flightCurve.getPoint(ease);
+          traveller.position.copy(position);
+          const tangent = flightCurve.getPoint(Math.min(1, ease + 0.012));
+          const screenA = position.clone().applyEuler(globe.rotation).add(globe.position).project(camera);
+          const screenB = tangent.clone().applyEuler(globe.rotation).add(globe.position).project(camera);
+          traveller.material.rotation = Math.atan2(screenB.y - screenA.y, screenB.x - screenA.x) - Math.PI / 2;
+          const focus = position.clone().normalize();
+          const focusLon = Math.atan2(-focus.z, focus.x) * 180 / Math.PI;
+          const focusLat = Math.asin(focus.y) * 180 / Math.PI;
+          targetYaw = -Math.PI / 2 - focusLon * Math.PI / 180;
+          targetGlobeY = -R * Math.sin(focusLat * Math.PI / 180);
+          if (progress >= 1 && !arrived) {
+            arrived = true;
+            activeCountry = TRIPS[activeTrip].country;
+            const destination = TRIPS[activeTrip].focusCoord || TRIPS[activeTrip].coord;
+            targetYaw = -Math.PI / 2 - destination[0] * Math.PI / 180;
+            targetGlobeY = -R * Math.sin(destination[1] * Math.PI / 180);
+            styleCountries();
+            document.getElementById('journey-status').textContent = `ARRIVED  ·  ${TRIPS[activeTrip].name.toUpperCase()}`;
+            if (openOnArrival) openAlbum(activeTrip);
+          }
+        }
+        if (activeTrip === null && !openOnArrival) {
+          if (returningHome) {
+            const homeDelta = Math.atan2(Math.sin(homeYaw - globe.rotation.y), Math.cos(homeYaw - globe.rotation.y));
+            globe.rotation.y += homeDelta * 0.065;
+            if (Math.abs(homeDelta) < 0.002 && Math.abs(targetGlobeY - globe.position.y) < 0.002) returningHome = false;
+          } else {
+            globe.rotation.y += delta * 0.000022;
+          }
+          clouds.rotation.y += delta * 0.000035;
+          targetGlobeY = homeY;
+        } else {
+          const yawDelta = Math.atan2(Math.sin(targetYaw - globe.rotation.y), Math.cos(targetYaw - globe.rotation.y));
+          globe.rotation.y += yawDelta * 0.065;
+          clouds.rotation.y += delta * 0.000008;
+          targetGlobeY = Number.isFinite(targetGlobeY) ? targetGlobeY : homeY;
+        }
+        globe.position.y += (targetGlobeY - globe.position.y) * 0.065;
+        renderer.render(scene, camera);
+      })();
+
+      window.returnHome = () => {
+        openOnArrival = false;
+        returningHome = true;
+        document.querySelectorAll('.trip-card').forEach((card) => card.classList.remove('departure-muted', 'destination-active'));
+        activeTrip = null; activeCountry = null; arrived = false; flightCurve = null;
+        if (routeGroup) globe.remove(routeGroup);
+        routeGroup = null; traveller = null;
+        targetYaw = homeYaw;
+        targetGlobeY = homeY;
+        document.getElementById('journey-status').textContent = `${TRIPS.length} DESTINATIONS · SELECT A MEMORY`;
+        setMarkerFocus(-1);
+        styleCountries();
+      };
     }
     </script>
 </body>
