@@ -26,20 +26,35 @@
         .gallery-head h1 { font-size: clamp(2rem, 4.5vw, 3rem); font-weight: 800; letter-spacing: -0.03em; margin: 0 0 8px; }
         .gallery-head p { color: var(--text-secondary); margin: 0 auto; max-width: 560px; }
 
-        /* Globe */
+        /* World map */
         .globe-stage {
             position: relative;
             width: 100%;
-            height: min(64vh, 620px);
-            margin: 8px auto 4px;
-            cursor: grab;
+            height: min(58vh, 560px);
+            min-height: 340px;
+            margin: 18px auto 4px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 10%, var(--card-solid)), var(--card-solid) 62%);
+            box-shadow: var(--shadow);
         }
-        .globe-stage.dragging { cursor: grabbing; }
-        .globe-stage canvas { display: block; width: 100%; height: 100%; }
+        .globe-stage svg { display: block; width: 100%; height: 100%; }
+        .map-ocean { fill: transparent; }
+        .map-grid { fill: none; stroke: var(--border); stroke-width: 1; stroke-dasharray: 3 7; opacity: 0.72; }
+        .map-country { fill: none; stroke: color-mix(in srgb, var(--accent) 35%, var(--border)); stroke-width: 1.1; stroke-linejoin: round; }
+        .map-route { fill: none; stroke: var(--accent-secondary); stroke-width: 2.2; stroke-dasharray: 5 8; stroke-linecap: round; opacity: 0.58; }
+        .map-marker-group { cursor: pointer; outline: none; }
+        .map-marker-group:focus .map-marker, .map-marker-group:hover .map-marker, .map-marker-group.active .map-marker { r: 9; }
+        .map-marker { fill: var(--accent-secondary); stroke: var(--card-solid); stroke-width: 4; transition: r 0.18s ease; }
+        .map-marker-ring { fill: none; stroke: var(--accent-secondary); stroke-width: 2; opacity: 0.32; }
+        .map-label { fill: var(--text-main); font-size: 16px; font-weight: 700; paint-order: stroke; stroke: var(--card-solid); stroke-width: 5px; stroke-linejoin: round; pointer-events: none; }
+        .map-caption { fill: var(--text-secondary); font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
         .globe-hint {
-            position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%);
-            font-size: 0.78rem; color: var(--text-secondary); opacity: 0.7; pointer-events: none;
+            position: absolute; left: 22px; top: 18px;
+            font-size: 0.72rem; color: var(--text-secondary); opacity: 0.8; pointer-events: none;
             letter-spacing: 0.02em;
+            background: var(--card-glass); border: 1px solid var(--border); border-radius: 999px; padding: 6px 10px;
         }
         .globe-tooltip {
             position: fixed; z-index: 40; pointer-events: none;
@@ -134,10 +149,10 @@
         <section id="overview">
             <div class="gallery-head">
                 <h1>Around the World</h1>
-                <p>Conferences, travels, and moments beyond the lab. Spin the globe or pick a trip below.</p>
+                <p>Conferences, travels, and moments beyond the lab. Explore the map or pick a trip below.</p>
             </div>
             <div class="globe-stage" id="globe-stage">
-                <div class="globe-hint">Drag to rotate · hover a trip below · click a marker</div>
+                <div class="globe-hint">Click a marker to open an album</div>
             </div>
             <div class="trip-cards" id="trip-cards"></div>
         </section>
@@ -172,8 +187,7 @@
     <!-- shared chrome (nav / theme / footer) -->
     <script src="assets/content.js"></script>
     <script src="assets/render.js"></script>
-    <!-- globe libraries -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- map data -->
     <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
 
     <script>
@@ -242,9 +256,44 @@
           "IMG_3296-opq4943572085.jpg","IMG20260821220830.jpg","IMG20260818084636.jpg",
           "ZHOU9333-opq4943094909.jpg"
         ]
+      },
+      {
+        name: "Tokyo, Japan", flag: "🇯🇵", path: "Gallery/Japan/",
+        coord: [139.6917, 35.6895], dates: "Dec 2026",
+        caption: "Tokyo, Japan — city lights, quiet corners, and new memories.",
+        cover: "Gallery/Japan/IMG_0749.JPG",
+        // Keep the fallback list for local/offline viewing; the hosted page also
+        // refreshes this list from the folder for new web-safe uploads.
+        discover: true,
+        items: [
+          "IMG_0568.jpg","IMG_0577.jpg","IMG_0579.jpg","IMG_0580.jpg",
+          "IMG_0581.jpg","IMG_0590.jpg","IMG_0591.jpg","IMG_0602.mp4",
+          "IMG_0615.jpg","IMG_0625.mp4","IMG_0629.jpg","IMG_0749.JPG"
+        ]
       }
     ];
     const isVideo = (f) => /\.(mp4|mov|webm)$/i.test(f);
+
+    async function discoverFolderItems() {
+      const trip = TRIPS.find((t) => t.discover);
+      if (!trip) return;
+      try {
+        const response = await fetch(
+          'https://api.github.com/repos/prakrutk/prakrutk.github.io/contents/' +
+          trip.path.replace(/\/$/, '').split('/').map(encodeURIComponent).join('/') + '?per_page=100'
+        );
+        if (!response.ok) return;
+        const files = await response.json();
+        const items = files
+          .filter((file) => file.type === 'file' &&
+            /\.(jpe?g|png|gif|webp|mp4|webm)$/i.test(file.name))
+          .map((file) => file.name)
+          .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+        if (items.length) trip.items = items;
+      } catch (e) {
+        // The fallback list keeps local previews and offline use working.
+      }
+    }
 
     /* ---------- TRIP CARDS (always rendered; also the fallback nav) ---------- */
     function renderTripCards() {
@@ -260,6 +309,12 @@
             <div class="trip-caption">${t.caption}</div>
           </div>
         </div>`).join('');
+    }
+    function updateTripCounts() {
+      document.querySelectorAll('.trip-card').forEach((card) => {
+        const trip = TRIPS[+card.dataset.trip];
+        card.querySelector('.trip-count').textContent = `${trip.items.length} items`;
+      });
     }
 
     /* ---------- ALBUM + MASONRY ---------- */
@@ -319,220 +374,112 @@
       }, { passive: true });
 
       initGlobe();
+      discoverFolderItems().then(updateTripCounts);
     });
 
     /* =====================================================================
-       3D GLOBE (three.js). Falls back silently to the trip cards if
-       WebGL or the geometry data is unavailable.
+       2D WORLD MAP — all destinations stay visible at once.
        ===================================================================== */
     function initGlobe() {
       const stage = document.getElementById('globe-stage');
-      if (!window.THREE || !stage) return;
-      let renderer;
-      try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
-      catch (e) { return; } // no WebGL → cards remain
+      if (!stage) return;
 
-      const R = 1;
-      const cssVar = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-      const themeCols = () => ({
-        land: new THREE.Color(cssVar('--accent') || '#7d9bff'),
-        sphere: new THREE.Color(document.documentElement.getAttribute('data-theme') === 'light' ? '#dfe6f5' : '#0e1424'),
-        marker: new THREE.Color(cssVar('--accent-secondary') || '#ff7eb6'),
-        arc: new THREE.Color(cssVar('--accent') || '#7d9bff')
-      });
-
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(42, stage.clientWidth / stage.clientHeight, 0.1, 100);
-      camera.position.set(0, 0, 3.1);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      renderer.setSize(stage.clientWidth, stage.clientHeight);
-      stage.appendChild(renderer.domElement);
-
-      scene.add(new THREE.AmbientLight(0x99aaff, 0.7));
-      const dir = new THREE.DirectionalLight(0xffffff, 0.85); dir.position.set(5, 3, 5); scene.add(dir);
-
-      const globe = new THREE.Group(); scene.add(globe);
-      let cols = themeCols();
-
-      // base sphere
-      const sphere = new THREE.Mesh(
-        new THREE.SphereGeometry(R, 64, 64),
-        new THREE.MeshPhongMaterial({ color: cols.sphere, shininess: 6, transparent: true, opacity: 0.96 })
-      );
-      globe.add(sphere);
-
-      // atmosphere
-      const atmo = new THREE.Mesh(
-        new THREE.SphereGeometry(R * 1.16, 48, 48),
-        new THREE.MeshBasicMaterial({ color: cols.land, transparent: true, opacity: 0.10, side: THREE.BackSide, blending: THREE.AdditiveBlending })
-      );
-      scene.add(atmo);
-
-      // lon/lat (degrees) -> vec3
-      function ll(lon, lat, r) {
-        const phi = (90 - lat) * Math.PI / 180, th = (lon + 180) * Math.PI / 180;
-        return new THREE.Vector3(-r * Math.sin(phi) * Math.cos(th), r * Math.cos(phi), r * Math.sin(phi) * Math.sin(th));
-      }
-
-      // markers
-      const markers = [];
-      TRIPS.forEach((t, i) => {
-        const m = new THREE.Mesh(
-          new THREE.SphereGeometry(0.028, 16, 16),
-          new THREE.MeshBasicMaterial({ color: cols.marker })
-        );
-        m.position.copy(ll(t.coord[0], t.coord[1], R * 1.02));
-        m.userData.trip = i; globe.add(m); markers.push(m);
-        // halo ring
-        const ring = new THREE.Mesh(
-          new THREE.RingGeometry(0.03, 0.055, 24),
-          new THREE.MeshBasicMaterial({ color: cols.marker, transparent: true, opacity: 0.5, side: THREE.DoubleSide })
-        );
-        ring.position.copy(m.position); ring.lookAt(0, 0, 0); m.userData.ring = ring; globe.add(ring);
-      });
-
-      let landLines = null, arcs = [], travellers = [];
-      function buildArcs() {
-        // connect trips in date order (array order)
-        for (let i = 0; i < TRIPS.length - 1; i++) {
-          const a = ll(TRIPS[i].coord[0], TRIPS[i].coord[1], R), b = ll(TRIPS[i + 1].coord[0], TRIPS[i + 1].coord[1], R);
-          const mid = a.clone().add(b).multiplyScalar(0.5).normalize().multiplyScalar(R * (1 + 0.22 + a.distanceTo(b) * 0.12));
-          const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
-          const pts = curve.getPoints(60);
-          const line = new THREE.Line(
-            new THREE.BufferGeometry().setFromPoints(pts),
-            new THREE.LineBasicMaterial({ color: cols.arc, transparent: true, opacity: 0.55 })
-          );
-          globe.add(line); arcs.push(line);
-          const dot = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 8), new THREE.MeshBasicMaterial({ color: cols.arc }));
-          globe.add(dot); travellers.push({ dot, curve, t: Math.random() });
-        }
-      }
-
-      // country outlines from world-atlas (same data source as before)
-      fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
-        .then(r => r.json())
-        .then(world => {
-          if (!window.topojson) return;
-          const feats = topojson.feature(world, world.objects.countries).features;
-          const pos = [];
-          feats.forEach(f => {
-            const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
-            polys.forEach(poly => poly.forEach(ring => {
-              for (let i = 0; i < ring.length - 1; i++) {
-                const p1 = ll(ring[i][0], ring[i][1], R * 1.002), p2 = ll(ring[i + 1][0], ring[i + 1][1], R * 1.002);
-                pos.push(p1.x, p1.y, p1.z, p2.x, p2.y, p2.z);
-              }
-            }));
-          });
-          const geo = new THREE.BufferGeometry();
-          geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-          landLines = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: cols.land, transparent: true, opacity: 0.75 }));
-          globe.add(landLines);
-        })
-        .catch(() => {})
-        .finally(buildArcs);
-
-      // theme reactivity
-      new MutationObserver(() => {
-        cols = themeCols();
-        sphere.material.color.copy(cols.sphere);
-        atmo.material.color.copy(cols.land);
-        if (landLines) landLines.material.color.copy(cols.land);
-        arcs.forEach(a => a.material.color.copy(cols.arc));
-        travellers.forEach(tr => tr.dot.material.color.copy(cols.arc));
-        markers.forEach(m => { m.material.color.copy(cols.marker); m.userData.ring.material.color.copy(cols.marker); });
-      }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-
-      // orientation helper: quaternion that brings (lon,lat) to face the camera, north up
-      const Zc = new THREE.Vector3(0, 0, 1);
-      function orientationFor(lon, lat) {
-        const target = ll(lon, lat, 1).normalize();
-        const q1 = new THREE.Quaternion().setFromUnitVectors(target, Zc);
-        const up1 = new THREE.Vector3(0, 1, 0).applyQuaternion(q1);
-        const qRoll = new THREE.Quaternion().setFromAxisAngle(Zc, -Math.atan2(up1.x, up1.y));
-        return qRoll.multiply(q1);
-      }
-      // park the globe upright, facing the pins (yaw only -> axis stays vertical)
-      globe.quaternion.copy(orientationFor(72, 0));
-      let targetQuat = null;
-
-      // hover a trip card -> glide (yaw) to that pin, keeping the globe straight
-      document.querySelectorAll('.trip-card').forEach(card => {
-        card.addEventListener('mouseenter', () => {
-          const t = TRIPS[+card.dataset.trip];
-          targetQuat = orientationFor(t.coord[0], 0);
-        });
-      });
-
-      // drag to rotate about world axes; no inertia, no auto-rotate
-      const wY = new THREE.Vector3(0, 1, 0), wX = new THREE.Vector3(1, 0, 0);
-      let dragging = false, moved = false, px = 0, py = 0;
-      const onDown = (x, y) => { dragging = true; moved = false; px = x; py = y; targetQuat = null; stage.classList.add('dragging'); };
-      const onMove = (x, y) => {
-        if (!dragging) return;
-        const dx = x - px, dy = y - py; px = x; py = y;
-        if (Math.abs(dx) + Math.abs(dy) > 2) moved = true;
-        const qy = new THREE.Quaternion().setFromAxisAngle(wY, dx * 0.006);
-        const qx = new THREE.Quaternion().setFromAxisAngle(wX, dy * 0.006);
-        globe.quaternion.premultiply(qy).premultiply(qx);
+      const NS = 'http://www.w3.org/2000/svg';
+      const W = 1200, H = 560, padX = 28, padY = 34;
+      const svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      svg.setAttribute('role', 'img');
+      svg.setAttribute('aria-label', 'World map showing gallery destinations');
+      const node = (tag, attrs = {}) => {
+        const el = document.createElementNS(NS, tag);
+        Object.entries(attrs).forEach(([key, value]) => el.setAttribute(key, value));
+        return el;
       };
-      const onUp = (x, y) => {
-        stage.classList.remove('dragging');
-        if (dragging && !moved) pick(x, y); // treat as click
-        dragging = false;
+      const project = (lon, lat) => [
+        padX + ((lon + 180) / 360) * (W - padX * 2),
+        padY + ((90 - lat) / 180) * (H - padY * 2)
+      ];
+      const pathForRing = (ring) => ring.map((point, i) => {
+        const previous = ring[i - 1];
+        const crossesDateLine = previous && Math.abs(point[0] - previous[0]) > 180;
+        const [x, y] = project(point[0], point[1]);
+        return `${i === 0 || crossesDateLine ? 'M' : 'L'}${x.toFixed(2)} ${y.toFixed(2)}`;
+      }).join(' ');
+      const pathForFeature = (feature) => {
+        const polygons = feature.geometry.type === 'Polygon'
+          ? [feature.geometry.coordinates]
+          : feature.geometry.coordinates;
+        return polygons.map((polygon) => polygon.map(pathForRing).join(' ')).join(' ');
       };
-      stage.addEventListener('mousedown', e => onDown(e.clientX, e.clientY));
-      window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
-      window.addEventListener('mouseup', e => onUp(e.clientX, e.clientY));
-      stage.addEventListener('touchstart', e => onDown(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
-      stage.addEventListener('touchmove', e => onMove(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
-      stage.addEventListener('touchend', e => { const t = e.changedTouches[0]; onUp(t.clientX, t.clientY, true); }, { passive: true });
 
-      // hover + click picking
-      const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+      const surface = node('rect', { class: 'map-ocean', x: 0, y: 0, width: W, height: H });
+      const grid = node('g', { class: 'map-grid' });
+      for (let lon = -150; lon <= 150; lon += 30) {
+        const [x] = project(lon, 0);
+        grid.appendChild(node('path', { d: `M${x} ${padY} V${H - padY}` }));
+      }
+      const countries = node('g', { class: 'map-countries' });
+      const routes = node('g', { class: 'map-routes' });
+      const markers = node('g', { class: 'map-markers' });
+      svg.append(surface, grid, countries, routes, markers);
+      stage.prepend(svg);
+
+      for (let i = 0; i < TRIPS.length - 1; i++) {
+        const a = project(TRIPS[i].coord[0], TRIPS[i].coord[1]);
+        const b = project(TRIPS[i + 1].coord[0], TRIPS[i + 1].coord[1]);
+        const bend = 24 + Math.min(70, Math.abs(a[0] - b[0]) * 0.08);
+        routes.appendChild(node('path', {
+          class: 'map-route',
+          d: `M${a[0]} ${a[1]} Q${(a[0] + b[0]) / 2} ${Math.min(a[1], b[1]) - bend} ${b[0]} ${b[1]}`
+        }));
+      }
+
       const tip = document.getElementById('globe-tooltip');
-      function hit(cx, cy) {
-        const rect = renderer.domElement.getBoundingClientRect();
-        mouse.x = ((cx - rect.left) / rect.width) * 2 - 1;
-        mouse.y = -((cy - rect.top) / rect.height) * 2 + 1;
-        ray.setFromCamera(mouse, camera);
-        return ray.intersectObjects(markers)[0];
-      }
-      function pick(cx, cy) { const h = hit(cx, cy); if (h) openAlbum(h.object.userData.trip); }
-      stage.addEventListener('mousemove', e => {
-        if (dragging) { tip.classList.remove('show'); return; }
-        const h = hit(e.clientX, e.clientY);
-        if (h) {
-          const t = TRIPS[h.object.userData.trip];
-          tip.innerHTML = `${t.flag} ${t.name}<small>${t.dates}</small>`;
-          tip.style.left = (e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 14) + 'px';
-          tip.classList.add('show'); stage.style.cursor = 'pointer';
-        } else { tip.classList.remove('show'); stage.style.cursor = ''; }
+      const hideTip = () => tip.classList.remove('show');
+      const showTip = (event, trip) => {
+        tip.innerHTML = `${trip.flag} ${trip.name}<small>${trip.dates}</small>`;
+        tip.style.left = `${event.clientX + 14}px`;
+        tip.style.top = `${event.clientY + 14}px`;
+        tip.classList.add('show');
+      };
+      TRIPS.forEach((trip, index) => {
+        const [x, y] = project(trip.coord[0], trip.coord[1]);
+        const marker = node('g', { class: 'map-marker-group', 'data-trip': index, tabindex: 0, role: 'button', 'aria-label': `Open ${trip.name} album` });
+        const label = node('text', { class: 'map-label', x: x + 14, y: y - 13 });
+        label.textContent = `${trip.flag} ${trip.name}`;
+        marker.append(
+          node('circle', { class: 'map-marker-ring', cx: x, cy: y, r: 15 }),
+          node('circle', { class: 'map-marker', cx: x, cy: y, r: 7 }),
+          label
+        );
+        marker.addEventListener('click', () => openAlbum(index));
+        marker.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openAlbum(index); }
+        });
+        marker.addEventListener('pointerenter', (event) => showTip(event, trip));
+        marker.addEventListener('pointermove', (event) => showTip(event, trip));
+        marker.addEventListener('pointerleave', hideTip);
+        marker.addEventListener('focus', (event) => showTip(event, trip));
+        marker.addEventListener('blur', hideTip);
+        markers.appendChild(marker);
       });
-      stage.addEventListener('mouseleave', () => tip.classList.remove('show'));
+      stage.addEventListener('pointerleave', hideTip);
 
-      // resize
-      function resize() {
-        const w = stage.clientWidth, h = stage.clientHeight;
-        camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h);
-      }
-      window.addEventListener('resize', resize);
+      document.querySelectorAll('.trip-card').forEach((card) => {
+        const marker = markers.querySelector(`[data-trip="${card.dataset.trip}"]`);
+        card.addEventListener('mouseenter', () => marker && marker.classList.add('active'));
+        card.addEventListener('mouseleave', () => marker && marker.classList.remove('active'));
+      });
 
-      // animate
-      let clock = 0;
-      (function loop() {
-        requestAnimationFrame(loop);
-        clock += 0.016;
-        if (targetQuat && !dragging) {
-          globe.quaternion.slerp(targetQuat, 0.09);
-          if (globe.quaternion.angleTo(targetQuat) < 0.002) targetQuat = null;
-        }
-        const s = 1 + Math.sin(clock * 2.2) * 0.18;
-        markers.forEach(m => { m.userData.ring.scale.setScalar(s); m.userData.ring.material.opacity = 0.5 * (1.4 - s); });
-        travellers.forEach(tr => { tr.t = (tr.t + 0.004) % 1; tr.dot.position.copy(tr.curve.getPoint(tr.t)); });
-        renderer.render(scene, camera);
-      })();
+      fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
+        .then((response) => response.json())
+        .then((world) => {
+          if (!window.topojson) return;
+          topojson.feature(world, world.objects.countries).features.forEach((feature) => {
+            countries.appendChild(node('path', { class: 'map-country', d: pathForFeature(feature) }));
+          });
+        })
+        .catch(() => {});
     }
     </script>
 </body>
